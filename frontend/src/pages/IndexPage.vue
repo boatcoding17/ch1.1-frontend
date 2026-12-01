@@ -48,10 +48,50 @@
         </q-list>
       </q-card-section>
     </q-card>
+
+
+    <q-card>
+  <q-card-section>
+    <div class="text-h6">ข้อมูลจาก Express API</div>
+
+
+    <q-spinner v-if="loading" color="primary" size="2em" aria-label="กำลังโหลด" />
+    <q-banner v-else-if="apiError" class="bg-red-1 text-red-9" role="alert">
+      {{ apiError }}
+    </q-banner>
+    <q-list v-else-if="apiData" bordered separator class="q-mt-sm">
+      <q-item v-for="(item, key) in apiData" :key="key">
+        <q-item-section>
+          <q-item-label>{{ item.title }}</q-item-label>
+          <q-item-label caption>{{ item.detail }}</q-item-label>
+        </q-item-section>
+      </q-item>
+    </q-list>
+
+
+    <q-btn
+      class="q-mt-md"
+      color="primary"
+      label="โหลดข้อมูลใหม่"
+      :disable="loading"
+      @click="fetchData"
+    />
+  </q-card-section>
+</q-card>
+
+
+    
   </q-page>
 </template>
 
 <script setup>
+import { onMounted, ref } from 'vue'
+import axios from 'axios'
+
+const apiData = ref(null)
+const loading = ref(false)
+const apiError = ref('')
+
 const gitSteps = [
   {
     title: 'แก้โค้ด Quasar ใน src/',
@@ -120,4 +160,22 @@ const dockerItems = [
     detail: 'ให้บริการใน Docker ติดต่อกันได้ เช่น Nginx ส่งต่อคำขอไปยัง Express',
   },
 ]
+
+async function fetchData() {
+  loading.value = true
+  apiError.value = ''
+
+  try {
+    const { data } = await axios.get('/api/demo', { timeout: 5000 })
+    apiData.value = data
+  } catch {
+    apiError.value = 'โหลดข้อมูลจาก Express API ไม่สำเร็จ ลองกดโหลดข้อมูลใหม่'
+  } finally {
+    loading.value = false
+  }
+}
+
+onMounted(fetchData)
+
+
 </script>
